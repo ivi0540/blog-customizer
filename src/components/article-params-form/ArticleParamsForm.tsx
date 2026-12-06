@@ -19,13 +19,21 @@ import type { ArticleStateType, OptionType } from 'src/constants/articleProps';
 
 import styles from './ArticleParamsForm.module.scss';
 
-export const ArticleParamsForm = (): React.JSX.Element => {
+export const ArticleParamsForm = ({
+  articleState,
+  setArticleState,
+}: {
+  articleState: ArticleStateType;
+  setArticleState: (state: ArticleStateType) => void;
+}): React.JSX.Element => {
   const [isOpen, setIsOpen] = useState(false);
-  const [formState, setFormState] = useState<ArticleStateType>(defaultArticleState);
+  const [formState, setFormState] = useState<ArticleStateType>(articleState);
 
   useEffect(() => {
-    console.log(formState);
-  }, []);
+    if (isOpen) {
+      setFormState(articleState);
+    }
+  }, [isOpen, articleState]);
 
   const handleFontFamilyChange = (option: OptionType): void => {
     setFormState((prev) => ({ ...prev, fontFamilyOption: option }));
@@ -42,12 +50,26 @@ export const ArticleParamsForm = (): React.JSX.Element => {
   const handleFontSizeOptionChange = (option: OptionType): void => {
     setFormState((prev) => ({ ...prev, fontSizeOption: option }));
   };
+  const handleApplyButton = (): void => {
+    setArticleState(formState);
+  };
+  const handleResetButton = (): void => {
+    setArticleState(defaultArticleState);
+    setFormState(defaultArticleState);
+  };
 
   return (
     <>
       <ArrowButton isOpen={isOpen} onClick={() => setIsOpen((prev) => !prev)} />
       <aside className={clsx(styles.container, { [styles.container_open]: isOpen })}>
-        <form className={styles.form}>
+        <form
+          className={styles.form}
+          onSubmit={(event) => {
+            event.preventDefault();
+            handleApplyButton();
+          }}
+          onReset={handleResetButton}
+        >
           <Text as="h2" size={31} weight={800} align="left" uppercase family="open-sans">
             Задайте параметры
           </Text>
