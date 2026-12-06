@@ -1,5 +1,5 @@
 import { clsx } from 'clsx';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   defaultArticleState,
   fontFamilyOptions,
@@ -29,11 +29,27 @@ export const ArticleParamsForm = ({
   const [isOpen, setIsOpen] = useState(false);
   const [formState, setFormState] = useState<ArticleStateType>(articleState);
 
+  const rootRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (isOpen) {
       setFormState(articleState);
     }
   }, [isOpen, articleState]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const handleOutsideClick = (event: MouseEvent): void => {
+      if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return (): void => document.removeEventListener('mousedown', handleOutsideClick);
+  }, [isOpen]);
 
   const handleFontFamilyChange = (option: OptionType): void => {
     setFormState((prev) => ({ ...prev, fontFamilyOption: option }));
@@ -59,7 +75,7 @@ export const ArticleParamsForm = ({
   };
 
   return (
-    <>
+    <div ref={rootRef}>
       <ArrowButton isOpen={isOpen} onClick={() => setIsOpen((prev) => !prev)} />
       <aside className={clsx(styles.container, { [styles.container_open]: isOpen })}>
         <form
@@ -111,6 +127,6 @@ export const ArticleParamsForm = ({
           </div>
         </form>
       </aside>
-    </>
+    </div>
   );
 };
